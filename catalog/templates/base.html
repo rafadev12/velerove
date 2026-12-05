@@ -126,6 +126,85 @@
 })();
 </script>
 
+<!-- BARRA DE CUENTA REGRESIVA PROMO 10% OFF - VLRO -->
+<div id="vlro-countdown-bar" class="w-full bg-zinc-950 border-b border-zinc-800/90 text-white py-2 px-4 select-none relative z-30">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-5 text-center">
+        
+        <!-- Mensaje con punto indicador en vivo -->
+        <div class="flex items-center gap-2">
+            <span class="relative flex h-2 w-2">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+            </span>
+            <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] text-zinc-300">
+                <span class="text-white font-bold">10% OFF</span> EN TODA LA WEB TERMINA EN:
+            </p>
+        </div>
+
+        <!-- Reloj Digital Estilo Editorial -->
+        <div class="flex items-center gap-1.5 font-mono text-xs sm:text-sm font-bold tracking-wider">
+            <div class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded text-white flex items-baseline gap-0.5">
+                <span id="cd-days">00</span>
+                <span class="text-[9px] text-zinc-500 font-normal">D</span>
+            </div>
+            <span class="text-zinc-600">:</span>
+            <div class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded text-white flex items-baseline gap-0.5">
+                <span id="cd-hours">00</span>
+                <span class="text-[9px] text-zinc-500 font-normal">H</span>
+            </div>
+            <span class="text-zinc-600">:</span>
+            <div class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded text-white flex items-baseline gap-0.5">
+                <span id="cd-mins">00</span>
+                <span class="text-[9px] text-zinc-500 font-normal">M</span>
+            </div>
+            <span class="text-zinc-600">:</span>
+            <div class="bg-zinc-900 border border-zinc-800 px-2 py-0.5 rounded text-emerald-400 flex items-baseline gap-0.5">
+                <span id="cd-secs">00</span>
+                <span class="text-[9px] text-emerald-500/70 font-normal">S</span>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- SCRIPT DE CUENTA REGRESIVA (HASTA EL LUNES 7 DE DICIEMBRE A LAS 11:59 PM VET) -->
+<script>
+(function() {
+    // Fecha límite: Lunes 7 de diciembre de 2026 a las 23:59:59 (Hora Venezuela UTC-4)
+    const targetDate = new Date("2026-12-07T23:59:59-04:00").getTime();
+
+    const bar = document.getElementById("vlro-countdown-bar");
+    const daysEl = document.getElementById("cd-days");
+    const hoursEl = document.getElementById("cd-hours");
+    const minsEl = document.getElementById("cd-mins");
+    const secsEl = document.getElementById("cd-secs");
+
+    function updateCountdown() {
+        const now = new Date().getTime();
+        const distance = targetDate - now;
+
+        // Si ya pasó el lunes a medianoche, ocultamos la barra automáticamente
+        if (distance <= 0) {
+            if (bar) bar.style.display = "none";
+            return;
+        }
+
+        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+        daysEl.textContent = String(days).padStart(2, "0");
+        hoursEl.textContent = String(hours).padStart(2, "0");
+        minsEl.textContent = String(minutes).padStart(2, "0");
+        secsEl.textContent = String(seconds).padStart(2, "0");
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+})();
+</script>
+
     <!-- Main Content -->
     <main class="flex-grow w-full">
         {% block content %}{% endblock %}
@@ -346,23 +425,50 @@
         }
     });
 </script>
-<!-- CONTENEDOR PADRE CON ALPINE.JS SINCRONIZADO -->
-<div x-data="{ open: false }"
+
+<!-- CONTENEDOR PADRE CON ALPINE.JS SINCRONIZADO + CUENTA REGRESIVA -->
+<div x-data="{ 
+        open: false,
+        days: '00',
+        hours: '00',
+        mins: '00',
+        secs: '00',
+        expired: false,
+        startCountdown() {
+            const target = new Date('2026-12-07T23:59:59-04:00').getTime();
+            const update = () => {
+                const now = new Date().getTime();
+                const diff = target - now;
+                if (diff <= 0) {
+                    this.expired = true;
+                    this.open = false;
+                    return;
+                }
+                this.days = String(Math.floor(diff / (1000 * 60 * 60 * 24))).padStart(2, '0');
+                this.hours = String(Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))).padStart(2, '0');
+                this.mins = String(Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
+                this.secs = String(Math.floor((diff % (1000 * 60)) / 1000)).padStart(2, '0');
+            };
+            update();
+            setInterval(update, 1000);
+        }
+     }"
      x-init="
-        if (!sessionStorage.getItem('vlro_promo_shown')) {
-            // Si el preloader acaba de correr, espera 5.5s (4s de animación + 1.5s viendo la tienda).
-            // Si ya había entrado en la sesión, espera 2s.
+        startCountdown();
+        if (!expired && !sessionStorage.getItem('vlro_promo_shown')) {
             const isFirstVisit = !sessionStorage.getItem('vlro_promo_delay_checked');
             sessionStorage.setItem('vlro_promo_delay_checked', 'true');
             const delay = isFirstVisit ? 5500 : 2000;
 
             setTimeout(() => {
-                open = true;
-                sessionStorage.setItem('vlro_promo_shown', 'true');
+                if (!expired) {
+                    open = true;
+                    sessionStorage.setItem('vlro_promo_shown', 'true');
+                }
             }, delay);
         }
      "
-     x-show="open"
+     x-show="open && !expired"
      x-transition:enter="transition ease-out duration-500"
      x-transition:enter-start="opacity-0 scale-95"
      x-transition:enter-end="opacity-100 scale-100"
@@ -372,7 +478,7 @@
      style="display: none;"
      class="fixed inset-0 z-40 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 select-none">
 
-    <!-- Contenedor del Modal (Tu diseño intacto) -->
+    <!-- Contenedor del Modal -->
     <div @click.away="open = false" class="relative w-full max-w-4xl bg-zinc-950 border border-zinc-800 rounded-lg overflow-hidden shadow-2xl flex flex-col md:flex-row">
         
         <!-- Botón de Cerrar (X) -->
@@ -382,11 +488,11 @@
             </svg>
         </button>
 
-        <!-- Lado Izquierdo: Texto y Acción -->
+        <!-- Lado Izquierdo: Texto, Reloj y Acción -->
         <div class="w-full md:w-1/2 p-8 flex flex-col justify-between text-center md:text-left bg-zinc-950">
             <div>
                 <!-- Logotipo o Marca -->
-                <h2 class="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-6">VELERO STORE</h2>
+                <h2 class="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-5">VELERO STORE</h2>
                 
                 <!-- Título del Descuento -->
                 <h3 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-white mb-2">
@@ -395,9 +501,37 @@
                 <p class="text-xs md:text-sm text-zinc-400 uppercase tracking-wider mb-6 leading-relaxed">
                     En toda la mercancía <br><span class="text-emerald-400 font-bold">solo en compras desde la web</span>.
                 </p>
+
+                <!-- Bloque de Cuenta Regresiva Dentro del Modal -->
+                <div class="mb-7">
+                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 mb-2.5">
+                        La oferta termina el lunes en:
+                    </p>
+                    <div class="inline-flex items-center gap-2 font-mono">
+                        <div class="bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-center min-w-[52px]">
+                            <span x-text="days" class="block text-base md:text-lg font-bold text-white leading-none">00</span>
+                            <span class="block text-[9px] text-zinc-500 uppercase mt-1">Días</span>
+                        </div>
+                        <span class="text-zinc-600 font-bold">:</span>
+                        <div class="bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-center min-w-[52px]">
+                            <span x-text="hours" class="block text-base md:text-lg font-bold text-white leading-none">00</span>
+                            <span class="block text-[9px] text-zinc-500 uppercase mt-1">Hrs</span>
+                        </div>
+                        <span class="text-zinc-600 font-bold">:</span>
+                        <div class="bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-center min-w-[52px]">
+                            <span x-text="mins" class="block text-base md:text-lg font-bold text-white leading-none">00</span>
+                            <span class="block text-[9px] text-zinc-500 uppercase mt-1">Min</span>
+                        </div>
+                        <span class="text-zinc-600 font-bold">:</span>
+                        <div class="bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-center min-w-[52px]">
+                            <span x-text="secs" class="block text-base md:text-lg font-bold text-emerald-400 leading-none">00</span>
+                            <span class="block text-[9px] text-emerald-500/70 uppercase mt-1">Seg</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
-            <!-- Botón Comprar Ahora (Cierra la pestaña) -->
+            <!-- Botón Comprar Ahora -->
             <div>
                 <button @click="open = false" class="w-full bg-white text-black py-3 px-6 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-colors cursor-pointer">
                     Comprar Ahora
