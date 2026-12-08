@@ -89,15 +89,32 @@ def product_detail(request, slug):
     if not main_categories.exists():
         main_categories = product_categories
 
-    # Variantes de color: Productos que compartan la categoría principal de diseño (excluyendo el actual)
-    color_variants = Product.objects.filter(
+    # Base de productos dentro de la misma categoría principal (excluyendo el actual)
+    base_variants = Product.objects.filter(
         categories__in=main_categories
-    ).exclude(id=product.id).distinct()[:5]
+    ).exclude(id=product.id).distinct()
+
+    # Filtrado por familia/tipo de prenda para que los recuadros de COLOR no mezclen joggers con crop tops, etc.
+    nombre = product.name.lower()
+    keywords = [
+        'jogger', 'crop', 'top', 'hoodie', 'short', 'franela',
+        'camisa', 'gorra', 'cap', 'set', 'conjunto', 'legging',
+        'body', 'vestido', 'falda', 'chaqueta'
+    ]
+    matched_keyword = next((kw for kw in keywords if kw in nombre), None)
+
+    if matched_keyword:
+        color_variants = base_variants.filter(name__icontains=matched_keyword)[:6]
+    else:
+        # Si es un modelo con nombre propio sin palabra clave (ej. "Coast Velero Beige"), agrupa por la primera palabra
+        first_word = product.name.split()[0] if product.name else ""
+        if len(first_word) > 2:
+            color_variants = base_variants.filter(name__icontains=first_word)[:6]
+        else:
+            color_variants = base_variants[:5]
 
     # Productos Relacionados generales basados en la categoría principal de diseño
-    related_products = Product.objects.filter(
-        categories__in=main_categories
-    ).exclude(id=product.id).distinct().order_by('?')[:4]
+    related_products = base_variants.order_by('?')[:4]
 
     context = {
         'product': product,
@@ -128,7 +145,7 @@ def cart_add(request, product_id):
         cart[item_key] = {
             'product_id': product.id,
             'name': product.name,
-            'slug': product.slug, # <--- Agregado para links futuros si es necesario
+            'slug': product.slug,
             'price': str(product.price),
             'compare_price': str(product.compare_price) if product.compare_price else None, 
             'quantity': quantity,

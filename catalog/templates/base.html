@@ -126,7 +126,7 @@
 })();
 </script>
 
-<!-- BARRA DE CUENTA REGRESIVA PROMO 10% OFF - VLRO -->
+<!-- BARRA DE CUENTA REGRESIVA PROMO 50% OFF MUJERES - VLRO -->
 <div id="vlro-countdown-bar" class="w-full bg-zinc-950 border-b border-zinc-800/90 text-white py-2 px-4 select-none relative z-30">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-5 text-center">
         
@@ -137,7 +137,7 @@
                 <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
             </span>
             <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.2em] text-zinc-300">
-                <span class="text-white font-bold">10% OFF</span> EN TODA LA WEB TERMINA EN:
+                <span class="text-white font-bold">50% OFF</span> EN PRENDAS DE MUJERES TERMINA EN:
             </p>
         </div>
 
@@ -167,11 +167,10 @@
     </div>
 </div>
 
-<!-- SCRIPT DE CUENTA REGRESIVA (HASTA EL LUNES 7 DE DICIEMBRE A LAS 11:59 PM VET) -->
+<!-- SCRIPT DE CUENTA REGRESIVA (HASTA EL LUNES 14 DE DICIEMBRE A LAS 11:59 PM VET) -->
 <script>
 (function() {
-    // Fecha límite: Lunes 7 de diciembre de 2026 a las 23:59:59 (Hora Venezuela UTC-4)
-    const targetDate = new Date("2026-12-07T23:59:59-04:00").getTime();
+    const targetDate = new Date("2026-12-14T23:59:59-04:00").getTime();
 
     const bar = document.getElementById("vlro-countdown-bar");
     const daysEl = document.getElementById("cd-days");
@@ -183,7 +182,6 @@
         const now = new Date().getTime();
         const distance = targetDate - now;
 
-        // Si ya pasó el lunes a medianoche, ocultamos la barra automáticamente
         if (distance <= 0) {
             if (bar) bar.style.display = "none";
             return;
@@ -426,7 +424,7 @@
     });
 </script>
 
-<!-- CONTENEDOR PADRE CON ALPINE.JS SINCRONIZADO + CUENTA REGRESIVA -->
+<!-- MODAL PROMO 50% OFF PRENDAS DE MUJERES -->
 <div x-data="{ 
         open: false,
         days: '00',
@@ -435,7 +433,7 @@
         secs: '00',
         expired: false,
         startCountdown() {
-            const target = new Date('2026-12-07T23:59:59-04:00').getTime();
+            const target = new Date('2026-12-14T23:59:59-04:00').getTime();
             const update = () => {
                 const now = new Date().getTime();
                 const diff = target - now;
@@ -455,7 +453,7 @@
      }"
      x-init="
         startCountdown();
-        if (!expired && !sessionStorage.getItem('vlro_promo_shown')) {
+        if (!expired && !sessionStorage.getItem('vlro_promo_women_50')) {
             const isFirstVisit = !sessionStorage.getItem('vlro_promo_delay_checked');
             sessionStorage.setItem('vlro_promo_delay_checked', 'true');
             const delay = isFirstVisit ? 5500 : 2000;
@@ -463,7 +461,7 @@
             setTimeout(() => {
                 if (!expired) {
                     open = true;
-                    sessionStorage.setItem('vlro_promo_shown', 'true');
+                    sessionStorage.setItem('vlro_promo_women_50', 'true');
                 }
             }, delay);
         }
@@ -491,21 +489,19 @@
         <!-- Lado Izquierdo: Texto, Reloj y Acción -->
         <div class="w-full md:w-1/2 p-8 flex flex-col justify-between text-center md:text-left bg-zinc-950">
             <div>
-                <!-- Logotipo o Marca -->
                 <h2 class="font-mono text-xs uppercase tracking-widest text-zinc-400 mb-5">VELERO STORE</h2>
                 
-                <!-- Título del Descuento -->
                 <h3 class="text-3xl md:text-4xl font-extrabold uppercase tracking-tight text-white mb-2">
-                    10% OFF
+                    50% OFF
                 </h3>
                 <p class="text-xs md:text-sm text-zinc-400 uppercase tracking-wider mb-6 leading-relaxed">
-                    En toda la mercancía <br><span class="text-emerald-400 font-bold">solo en compras desde la web</span>.
+                    Solo en <span class="text-emerald-400 font-bold">prendas de mujeres</span> <br>comprando directamente desde la web.
                 </p>
 
                 <!-- Bloque de Cuenta Regresiva Dentro del Modal -->
                 <div class="mb-7">
                     <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-zinc-500 mb-2.5">
-                        La oferta termina el lunes en:
+                        La oferta termina en:
                     </p>
                     <div class="inline-flex items-center gap-2 font-mono">
                         <div class="bg-zinc-900 border border-zinc-800 px-3 py-2 rounded text-center min-w-[52px]">
@@ -534,10 +530,10 @@
             <!-- Botón Comprar Ahora -->
             <div>
                 <button @click="open = false" class="w-full bg-white text-black py-3 px-6 text-xs font-bold uppercase tracking-widest hover:bg-zinc-200 transition-colors cursor-pointer">
-                    Comprar Ahora
+                    Ver Prendas de Mujer
                 </button>
                 <p class="text-[10px] text-zinc-600 uppercase tracking-widest mt-3">
-                    Descuento aplicado directamente en el catálogo.
+                    Descuento aplicado directamente en artículos seleccionados.
                 </p>
             </div>
         </div>
@@ -545,8 +541,8 @@
         <!-- Lado Derecho: Imagen Estilizada de la Marca -->
         <div class="w-full md:w-1/2 relative aspect-[4/3] md:aspect-auto bg-zinc-900 overflow-hidden">
             {% load static %}
-            <img src="{% static 'img/collections/tienda.jpg' %}" 
-                alt="Velero Store Collection" 
+            <img src="{% static 'img/collections/hoddie celeste.jpg' %}" 
+                alt="Velero Store Women Collection" 
                 class="w-full h-full object-cover grayscale contrast-125 opacity-80">
             <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-transparent to-transparent md:bg-gradient-to-r md:from-zinc-950 md:via-transparent"></div>
         </div>
